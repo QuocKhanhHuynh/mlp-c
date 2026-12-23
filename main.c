@@ -91,10 +91,13 @@ int main(){
 	printMatrix(yConfidence);
 	
 	printf("-----------------------\n");
-	
-	double l = categoricalCrossEntropy(resultsoftmax, yConfidence);
-	printf("loss: %f\n", l);
-	
+	struct CategoricalCrossEntropy* categoricalCrossEntropy = createCategoricalCrossEntropy(3, 3);
+	categoricalCrossEntropyForward(resultsoftmax, yConfidence, categoricalCrossEntropy);
+	printf("loss: %f\n", categoricalCrossEntropy->loss);
+	printf("-----------------------\n");
+	printf("dloss\n");
+	categoricalCrossEntropyBackward(resultForward, yConfidence, categoricalCrossEntropy);
+	printMatrix(categoricalCrossEntropy->dLoss);
 	printf("-----------------------\n");
 	printf("gradient\n");
 	struct Matrix* gradient = createMatrix(3, 3);
