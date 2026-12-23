@@ -1,8 +1,14 @@
 #include <stdio.h>
+#include <stdlib.h>
 #include "matrix.h"
+#include "expand-math.h"
+#include "dense-layer.h"
+#include "relu.h" 
+#include "softmax.h"
+#include  "loss.h"
 
 int main(){
-	struct Matrix* aMatrix = createMatrix(2,3);
+	/*struct Matrix* aMatrix = createMatrix(2,3);
 	aMatrix->data[0][0] = 1;
 	aMatrix->data[0][1] = 2;
 	aMatrix->data[0][2] = 3;
@@ -27,6 +33,100 @@ int main(){
 	struct Matrix* newMatrix = dotMatrix(aMatrix, bMatrix);
 	printMatrix(newMatrix);
 	struct Matrix* newMatrixT = matrixT(newMatrix);
-	printMatrix(newMatrixT);
+	printMatrix(newMatrixT);*/
+	
+	/*double a = randn();
+	printf("%d", RAND_MAX);*/
+	
+	
+	struct Matrix* batchInput = createMatrix(3, 2);
+	batchInput->data[0][0] = 0.1;
+	batchInput->data[0][1] = 0.2;
+	
+	batchInput->data[1][0] = 0.3;
+	batchInput->data[1][1] = 0.4;
+	
+	batchInput->data[2][0] = 0.5;
+	batchInput->data[2][1] = 0.6;
+	
+	printf("input\n");
+	printMatrix(batchInput);
+	printf("----------------------\n");
+	struct DenseLayer* layer = createLayer(2, 3);
+	printf("W\n");
+	printMatrix(layer->weight);
+	printf("----------------------\n");
+	printf("bias\n");
+	for (int i = 0; i < layer->nNeuron; i++){
+		printf("%f ", layer->bias[i]);
+	}
+	printf("\n-----------------------\n");
+	struct Matrix* resultForward = layerForward(batchInput, layer);
+	printf("forward\n");
+	printMatrix(resultForward);
+	printf("-----------------------\n");
+	printf("relu\n");
+	struct Relu* relu = createRelu(3, 3);
+	reluForward(resultForward, relu);
+	printMatrix(relu->activation);
+	printf("-----------------------\n");
+	printf("softmax\n");
+	struct Matrix* resultsoftmax = forwardSoftmax(resultForward);
+	printMatrix(resultsoftmax);
+	printf("-----------------------\n");
+	printf("y matrix\n");
+	struct Matrix* yConfidence = createMatrix(3, 3);
+	yConfidence->data[0][0] = 0.1;
+	yConfidence->data[0][1] = 0.2;
+	yConfidence->data[0][2] = 0.7;
+	
+	yConfidence->data[1][0] = 0.3;
+	yConfidence->data[1][1] = 0.5;
+	yConfidence->data[1][2] = 0.2;
+	
+	yConfidence->data[2][0] = 0.6;
+	yConfidence->data[2][1] = 0.1;
+	yConfidence->data[2][2] = 0.3;
+	
+	printMatrix(yConfidence);
+	
+	printf("-----------------------\n");
+	
+	double l = categoricalCrossEntropy(resultsoftmax, yConfidence);
+	printf("loss: %f\n", l);
+	
+	printf("-----------------------\n");
+	printf("gradient\n");
+	struct Matrix* gradient = createMatrix(3, 3);
+	gradient->data[0][0] = 0.12;
+	gradient->data[0][1] = -0.25;
+	gradient->data[0][2] = 0.34;
+	
+	gradient->data[1][0] = -0.18;
+	gradient->data[1][1] = 0.42;
+	gradient->data[1][2] = 0.15;
+	
+	gradient->data[2][0] = 0.27;
+	gradient->data[2][1] = -0.31;
+	gradient->data[2][2] = 0.08;
+	
+	printMatrix(gradient);
+	printf("-----------------------\n");
+	printf("diput\n");
+	layerbackward(layer, gradient);
+	printMatrix(layer->dInput);
+	printf("-----------------------\n");
+	printf("dweight\n");
+	printMatrix(layer->dWeight);
+	printf("-----------------------\n");
+	printf("dbias\n");
+	for (int i = 0; i < layer->nNeuron; i++){
+		printf("%f ", layer->dBias[i]);
+	}
+	printf("\n-----------------------\n");
+	printf("drelu\n");
+	reluBackward(gradient, relu);
+	printMatrix(relu->dActivation);
+	
 	return 0;
 }

@@ -29,7 +29,7 @@ void printMatrix(struct Matrix* matrix){
 	printf("\n");
 	for (int i = 0; i < matrix->rows; i++){
 		for (int j = 0; j < matrix->cols; j++){
-			printf("%10.2f ", matrix->data[i][j]);
+			printf("%10.10f ", matrix->data[i][j]);
 		}
 		printf("\n");
 	}
@@ -46,10 +46,10 @@ struct Matrix* dotMatrix(struct Matrix* a, struct Matrix* b){
 	for (int ar = 0; ar < a->rows; ar++){
 		newMatrix->data[ar] = (matrix_type*) malloc(sizeof(matrix_type) * newMatrix->cols);
 		for (int bc = 0; bc < b->cols; bc++){
-			int dotResult = 0;
+			matrix_type dotResult = 0.0;
 			for (int cm = 0; cm < a->cols; cm++){
 				dotResult += a->data[ar][cm] * b->data[cm][bc];
-			}
+			} 
 			newMatrix->data[ar][bc] = dotResult;
 		}
 	}
@@ -68,6 +68,37 @@ struct Matrix* matrixT(struct Matrix* matrix){
 		}
 	}
 	return newMatrix;
+}
+
+matrix_type* meanMatrixWithDim(struct Matrix* matrix, int dim){
+	if (dim != 0 && dim != 1){
+		return NULL;
+	}
+	
+	matrix_type* result = NULL;
+	if (dim == 0){
+		result = (matrix_type*) malloc(sizeof(matrix_type) * matrix->rows);
+		for (int i = 0; i < matrix->rows; i++){
+			matrix_type mean = 0;
+			for (int j = 0; j < matrix->cols; j++){
+				mean += matrix->data[i][j];
+			}
+			result[i] = mean;
+		}	
+	}
+	else if(dim == 1){
+		result = (matrix_type*) malloc(sizeof(matrix_type) * matrix->cols);
+		for (int i = 0; i < matrix->cols; i++){
+			matrix_type mean = 0;
+			for (int j = 0; j < matrix->rows; j++){
+				mean += matrix->data[j][i];
+			}
+			result[i] = mean;
+		}	
+	}
+	
+	return result;
+	
 }
 
 /*int main(){

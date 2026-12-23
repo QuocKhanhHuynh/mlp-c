@@ -13,5 +13,6 @@ struct Matrix* createMatrix(int rows, int cols);
 void printMatrix(struct Matrix* matrix);
 struct Matrix* dotMatrix(struct Matrix* a, struct Matrix* b);
 struct Matrix* matrixT(struct Matrix* matrix);
+matrix_type* meanMatrixWithDim(struct Matrix* matrix, int dim);
 
 #endif
