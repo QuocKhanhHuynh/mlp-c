@@ -71,8 +71,15 @@ int main(){
 	printMatrix(relu->activation);
 	printf("-----------------------\n");
 	printf("softmax\n");
-	struct Matrix* resultsoftmax = forwardSoftmax(resultForward);
-	printMatrix(resultsoftmax);
+	struct Softmax* softmax = createSoftmax(3, 3);
+	forwardSoftmax(resultForward, softmax);
+	printMatrix(softmax->softmaxValue);
+	printf("-----------------------\n");
+	printf("jocobian\n");
+	for (int i = 0; i < softmax->nInput; i++){
+		printMatrix(softmax->jocobian[i]);
+		printf("\n");
+	} 
 	printf("-----------------------\n");
 	printf("y matrix\n");
 	struct Matrix* yConfidence = createMatrix(3, 3);
@@ -92,12 +99,16 @@ int main(){
 	
 	printf("-----------------------\n");
 	struct CategoricalCrossEntropy* categoricalCrossEntropy = createCategoricalCrossEntropy(3, 3);
-	categoricalCrossEntropyForward(resultsoftmax, yConfidence, categoricalCrossEntropy);
+	categoricalCrossEntropyForward(softmax->softmaxValue, yConfidence, categoricalCrossEntropy);
 	printf("loss: %f\n", categoricalCrossEntropy->loss);
 	printf("-----------------------\n");
 	printf("dloss\n");
-	categoricalCrossEntropyBackward(resultForward, yConfidence, categoricalCrossEntropy);
+	categoricalCrossEntropyBackward(softmax->softmaxValue, yConfidence, categoricalCrossEntropy);
 	printMatrix(categoricalCrossEntropy->dLoss);
+	printf("-----------------------\n");
+	printf("dSoftmax\n");
+	backwardSoftmax(categoricalCrossEntropy->dLoss, softmax);
+	printMatrix(softmax->dSoftmax);
 	printf("-----------------------\n");
 	printf("gradient\n");
 	struct Matrix* gradient = createMatrix(3, 3);

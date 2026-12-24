@@ -101,6 +101,15 @@ matrix_type* meanMatrixWithDim(struct Matrix* matrix, int dim){
 	
 }
 
+struct Matrix* arrayToMatrix(matrix_type* arr, int cols){
+	struct Matrix* newMatrix = createMatrix(1, cols);
+	for (int i = 0; i < cols; i++){
+		newMatrix->data[0][i] = arr[i];
+	}
+	
+	return newMatrix;
+}
+
 /*int main(){
 	struct Matrix* aMatrix = createMatrix(2,3);
 	aMatrix->data[0][0] = 1;
